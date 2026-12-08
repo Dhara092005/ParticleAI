@@ -2,7 +2,7 @@
 
 **Machine Learning-Based Higgs Boson Classification Using CERN Open Data**
 
-[GitHub repository](https://github.com/Dhara092005/ParticleAI) · [CI checks](https://github.com/Dhara092005/ParticleAI/actions) · [Demo walkthrough](docs/DEMO.md) · [Release notes](CHANGELOG.md)
+[GitHub repository](https://github.com/Dhara092005/ParticleAI) · [CI checks](https://github.com/Dhara092005/ParticleAI/actions) · [Release notes](CHANGELOG.md)
 
 A scientific computing portfolio project that classifies simulated ATLAS particle collisions as Higgs signal or background. Explore official data, compare five models, inspect weighted scientific sensitivity, explain model decisions and classify new event tables in an eleven-view Streamlit application.
 
@@ -40,7 +40,7 @@ ParticleAI separates model development, prediction and independent evaluation. N
 
 The original setup evaluated its selected model on the initial held-out test split; that assessment is frozen. Later development runs follow the protected workflow above. Review and activation are explicit actions, and external assessment never activates a candidate automatically. Predictions use only the 30 physics features; metadata and physical weights are excluded from model inputs.
 
-**Recorded local demo:** the original model remains active, and four tuned candidates are registered without activation. Models, datasets and private state are excluded from this source release; a fresh installation starts without these artifacts and must download data and train a model. Independent assessment requires a genuinely new labelled dataset with compatible features, units and documented provenance; no such dataset has been supplied or scored.
+**Recorded local verification:** the original model remains active, and four tuned candidates are registered without activation. Models, datasets and private state are excluded from this source release; a fresh installation starts without these artifacts and must download data and train a model. Independent assessment requires a genuinely new labelled dataset with compatible features, units and documented provenance; no such dataset has been supplied or scored.
 
 ## Architecture
 

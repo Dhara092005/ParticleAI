@@ -4,7 +4,7 @@
 
 Reproducible ATLAS Higgs-event classification with five ML models, training-only pipelines, weighted AMS evaluation, SHAP explanations and an eleven-view Streamlit dashboard.
 
-Repository: [Dhara092005/ParticleAI](https://github.com/Dhara092005/ParticleAI). Use the [timed demo walkthrough](DEMO.md) when recording a portfolio video. This document supplies copy for a CV or portfolio; it does not claim that an external CV, profile or video has been published.
+Repository: [Dhara092005/ParticleAI](https://github.com/Dhara092005/ParticleAI). This document supplies copy for a CV or portfolio; it does not claim that an external CV or profile has been published.
 
 Suggested topics: `machine-learning`, `particle-physics`, `higgs-boson`, `cern-open-data`, `atlas`, `scikit-learn`, `xgboost`, `shap`, `streamlit`, `scientific-computing`, `python`, `reproducible-research`.
 

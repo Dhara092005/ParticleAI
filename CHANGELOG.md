@@ -10,7 +10,7 @@ First public source release of ParticleAI, an independent educational Higgs sign
 - Five model families, training-only preprocessing/CV, validation selection and AMS/recall threshold diagnostics.
 - Candidate registry, background jobs, local account/API-token controls and frozen external-evaluation workflows with overlap screening.
 - Validated CSV inference/export, research reports, reproducible configuration, pinned dependencies and Docker setup.
-- README workflow diagram, installation instructions, scientific results/limitations, portfolio copy and a timed demo-recording guide.
+- README workflow diagram, installation instructions, scientific results/limitations and portfolio copy.
 - CI runs lint, formatting, 144 tests on the Linux host, Docker build and 144 tests inside the container. Checkout/setup actions use Node.js 24 runtimes.
 
 ### Install and run
@@ -27,6 +27,6 @@ The release contains code, documentation and static presentation assets. Dataset
 - Four tuned candidates have internal validation comparisons only. No genuinely independent external dataset has been supplied or scored.
 - Scores are not verified real-detector probabilities. SHAP is associative; conditional bootstrap/stress diagnostics do not establish physical systematic uncertainty or scientific certification.
 - Fourteen upstream Matplotlib/Pyparsing deprecation warnings remain in test output. They are separate from GitHub Actions runtime warnings.
-- Public production hosting and a recorded demo video are not included. Local authentication and the proxy template do not establish production security readiness.
+- Public production hosting is not included. Local authentication and the proxy template do not establish production security readiness.
 
 Software: [MIT](LICENSE). ATLAS data: CC0 1.0 with DOI attribution in the README. Neither CERN nor ATLAS endorses this independent project.
