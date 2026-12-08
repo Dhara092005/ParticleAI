@@ -372,12 +372,16 @@ def test_external_protocol_form_freezes_before_upload_on_isolated_state(
     )
     monkeypatch.setattr("src.external_ui.list_models", lambda: list_models(root))
     monkeypatch.setattr("src.external_ui.list_external", lambda: list_external(root))
+    monkeypatch.setattr("src.external_ui.active_run", lambda: active_run(root))
     monkeypatch.setattr(
         "src.external_ui.freeze_external",
         lambda *args, **kwargs: original_freeze(*args, root=root, **kwargs),
     )
-    app = AppTest.from_file("app.py", default_timeout=90).run()
-    app.sidebar.radio[0].set_value("Project Control").run()
+    app = AppTest.from_string(
+        "from src.external_ui import render_external\n"
+        "render_external({'name': 'local_owner', 'role': 'admin', 'mode': 'local_owner_setup'})",
+        default_timeout=90,
+    ).run()
     assert not app.exception and not app.error
     next(
         widget for widget in app.selectbox if widget.label == "External threshold objective"
