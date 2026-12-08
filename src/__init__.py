@@ -1,0 +1,1 @@
+"""ParticleAI scientific computing components."""
