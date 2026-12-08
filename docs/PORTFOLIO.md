@@ -2,7 +2,9 @@
 
 ## Suggested GitHub description
 
-Reproducible ATLAS Higgs-event classification with five ML models, leakage-safe pipelines, weighted AMS evaluation, SHAP explanations and a nine-view Streamlit dashboard.
+Reproducible ATLAS Higgs-event classification with five ML models, training-only pipelines, weighted AMS evaluation, SHAP explanations and an eleven-view Streamlit dashboard.
+
+Repository: [Dhara092005/ParticleAI](https://github.com/Dhara092005/ParticleAI). Use the [timed demo walkthrough](DEMO.md) when recording a portfolio video. This document supplies copy for a CV or portfolio; it does not claim that an external CV, profile or video has been published.
 
 Suggested topics: `machine-learning`, `particle-physics`, `higgs-boson`, `cern-open-data`, `atlas`, `scikit-learn`, `xgboost`, `shap`, `streamlit`, `scientific-computing`, `python`, `reproducible-research`.
 
@@ -10,10 +12,16 @@ Suggested topics: `machine-learning`, `particle-physics`, `higgs-boson`, `cern-o
 
 - Built ParticleAI, a modular Python platform for classifying simulated Higgs signal/background events from the official ATLAS open-data release.
 - Implemented five classifiers, training-only preprocessing and cross-validation, validation-based selection, and isolated held-out evaluation with weighted Approximate Median Significance.
-- Developed a nine-view Streamlit dashboard for scientific data exploration, model comparison, SHAP explanations and validated single/batch inference.
+- Developed an eleven-view Streamlit dashboard for scientific data exploration, model comparison, SHAP explanations, validated single/batch inference and model lifecycle controls.
 - Added automated unit/integration tests, pinned environments, container configuration and GitHub Actions checks for reproducible development.
 
 Only include measured performance from your saved experiment report, specifying sample size and split. Do not imply CERN employment, collaboration membership or endorsement. Review PROJECT_STATUS for the tests and deployment checks actually executed.
+
+## Short project entry
+
+**ParticleAI — reproducible scientific machine learning** · Python, scikit-learn, XGBoost, SHAP, Streamlit, Docker
+
+Built an educational platform that classifies simulated ATLAS events using 30 physics features. Implemented five model families, training-only preprocessing/tuning, validation threshold comparisons, explainable inference and audited candidate/evaluation workflows. The recorded 12,000-event experiment achieved held-out ROC-AUC 0.894644, with low signal recall 0.056911 at its validation-selected AMS threshold; newer candidates remain internally validated and await independent evaluation. Automated checks include 144 tests on the Linux host and inside Docker.
 
 ## Beginner explanation
 
@@ -35,7 +43,7 @@ Imagine each simulated collision as a row in a spreadsheet. The columns describe
 
 **Why not claim that SHAP finds physical causes?** SHAP describes how a particular model distributes credit relative to chosen reference examples. Correlated inputs and simulation assumptions can change these attributions without changing physics.
 
-**What would you improve?** Add uncertainty intervals and multiple seeds, nested validation, probability calibration, stronger weighted-learning comparisons, systematic variations, drift checks and an independently untouched evaluation sample. A service deployment also needs authentication and background job/resource management.
+**What would you improve?** Obtain genuinely independent evaluation data, substantiate detector/systematic variations with domain evidence, compare physically justified weighted-learning methods and review production hosting. Conditional uncertainty, training-only selection-stability studies, calibration candidates, drift diagnostics, local authentication and background jobs already exist; they do not establish detector validity or production readiness.
 
 **What is your connection to CERN?** This is an independent student project using publicly available ATLAS data; it is not an official CERN project.
 

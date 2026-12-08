@@ -816,9 +816,8 @@ def about():
         "[Dataset DOI](https://doi.org/10.7483/OPENDATA.ATLAS.ZBP2.M5T8)"
     )
     st.markdown("### Open-source project")
-    st.write(
-        "Source code: ParticleAI is being prepared for publication on GitHub. "
-        "The repository link will be added here after publication."
+    st.markdown(
+        "Source code: [Dhara092005/ParticleAI on GitHub](https://github.com/Dhara092005/ParticleAI)"
     )
     import tomllib
 

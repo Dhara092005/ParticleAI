@@ -2,6 +2,8 @@
 
 **Machine Learning-Based Higgs Boson Classification Using CERN Open Data**
 
+[GitHub repository](https://github.com/Dhara092005/ParticleAI) · [CI checks](https://github.com/Dhara092005/ParticleAI/actions) · [Demo walkthrough](docs/DEMO.md) · [Release notes](CHANGELOG.md)
+
 A scientific computing portfolio project that classifies simulated ATLAS particle collisions as Higgs signal or background. Explore official data, compare five models, inspect weighted scientific sensitivity, explain model decisions and classify new event tables in an eleven-view Streamlit application.
 
 Independent student project. Not affiliated with or endorsed by CERN or ATLAS; no CERN employment or membership is implied.
@@ -38,7 +40,7 @@ ParticleAI separates model development, prediction and independent evaluation. N
 
 The original setup evaluated its selected model on the initial held-out test split; that assessment is frozen. Later development runs follow the protected workflow above. Review and activation are explicit actions, and external assessment never activates a candidate automatically. Predictions use only the 30 physics features; metadata and physical weights are excluded from model inputs.
 
-**Current status:** the original model remains active, and four tuned candidates are registered without activation. Independent assessment requires a genuinely new labelled dataset with compatible features, units and documented provenance; no such dataset has been supplied or scored.
+**Recorded local demo:** the original model remains active, and four tuned candidates are registered without activation. Models, datasets and private state are excluded from this source release; a fresh installation starts without these artifacts and must download data and train a model. Independent assessment requires a genuinely new labelled dataset with compatible features, units and documented provenance; no such dataset has been supplied or scored.
 
 ## Architecture
 
@@ -109,7 +111,7 @@ python -m src.train --full
 python -m scripts.prepare_threshold_analysis  # diagnostics for an existing saved run
 ```
 
-Default development mode samples randomly with class stratification and seed 42. Full mode uses the complete release. Parameters live in `config/settings.yaml`; the UI accepts overrides. Models and run reports are timestamped, with `models/best.joblib` and `reports/metrics/latest.json` pointing to the current run. Reports preserve exact split identifiers, configuration, threshold, curves and durations. Reusing the test split adaptively across experiments can overfit the analysis; freeze the final protocol before reporting.
+Sampling uses class stratification and seed 42 by default. Parameters live in `config/settings.yaml`; the UI accepts overrides. The first CLI setup run saves `models/best.joblib` and `reports/metrics/latest.json`. Once an anchor report exists, later CLI/UI experiments protect its validation/test IDs and save development candidates without final-test scoring or automatic activation. The registry's active pointer takes precedence over legacy files. Reports preserve exact split identifiers, configuration, threshold, curves and durations. Reusing the test split adaptively across experiments can overfit the analysis; freeze the final protocol before reporting.
 
 ## Results
 
@@ -154,13 +156,13 @@ docker compose up
 
 The app runs as a non-root user and binds to localhost:8501. Scientific runtime data is persisted through volume mounts. Ensure the mounted directories are writable by the container user on Linux. Docker is optional. Do not expose this research tool publicly without authentication and resource isolation.
 
-Current verification: 144 Windows tests, Ruff lint/format checks, all eleven dashboard views, real-data background development/selection-stability jobs, research calculations and authenticated local HTTP predictions passed. External-assessment tests cover protocol freezing, CSV validation, overlap rejection, digest/single-use safeguards, background jobs, validation-derived threshold selection and report escaping. A genuine original-event negative control was rejected after screening all 818,238 reference events, without creating an external performance result. Browser CSV upload, classification and download passed with eight official training events; exported predictions matched the model within float32 CSV precision. Earlier Docker builds, 52 Linux tests, Compose configuration and container HTTP health checks passed before the latest extensions; Linux Docker/hosted CI were not rerun for this update.
+Recorded verification: 144 Windows tests, Ruff lint/format checks, all eleven dashboard views, real-data background development/selection-stability jobs, research calculations and authenticated local HTTP predictions passed. External-assessment tests cover protocol freezing, CSV validation, overlap rejection, digest/single-use safeguards, background jobs, validation-derived threshold selection and report escaping. A genuine original-event negative control was rejected after screening all 818,238 reference events, without creating an external performance result. Browser CSV upload, classification and download passed with eight official training events; exported predictions matched the model within float32 CSV precision. [GitHub CI for commit 5970455](https://github.com/Dhara092005/ParticleAI/actions/runs/48078561897) passed 144 Linux-host tests, the Docker build and 144 container tests with no Actions runtime warnings. Fourteen upstream Python dependency deprecation warnings remain. See the [Actions page](https://github.com/Dhara092005/ParticleAI/actions) for subsequent runs.
 
 ## Source package and private files
 
 Publish source code, documentation and static presentation assets only. Git exclusions keep scientific datasets, model binaries, runtime reports, environments, local databases, secrets and private account/evaluation state out of the source tree submitted for publication. Docker excludes the runtime directories and credential files as well. Empty `.gitkeep` files preserve required folders without packaging their contents.
 
-Keep raw/processed data under `data/`, trained artifacts under `models/`, runtime diagnostics under `reports/`, control/account state under `.state/` and external uploads under `.evaluation_data/`. Store local Streamlit secrets in `.streamlit/secrets.toml`; never put real credentials in examples or source files. Ignore rules do not remove files already tracked by Git: inspect `git ls-files` before publication and review the actual source archive. No GitHub push or publication has been performed.
+Keep raw/processed data under `data/`, trained artifacts under `models/`, runtime diagnostics under `reports/`, control/account state under `.state/` and external uploads under `.evaluation_data/`. Store local Streamlit secrets in `.streamlit/secrets.toml`; never put real credentials in examples or source files. Ignore rules do not remove files already tracked by Git: inspect `git ls-files` before publication and review the actual source archive. The reviewed source is published at [Dhara092005/ParticleAI](https://github.com/Dhara092005/ParticleAI).
 
 ## Limitations and future work
 
@@ -174,7 +176,7 @@ ATLAS collaboration (2014), *Dataset from the ATLAS Higgs Boson Machine Learning
 
 Adam-Bourdarios et al. (2014), *Learning to discover: the Higgs boson machine learning challenge — Documentation*. [CERN record 329](https://opendata.cern.ch/record/329), DOI [10.7483/OPENDATA.ATLAS.MQ5J.GHXA](https://doi.org/10.7483/OPENDATA.ATLAS.MQ5J.GHXA).
 
-Software: [MIT](LICENSE). Data: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The official record requests DOI attribution. Neither CERN nor ATLAS endorses this work. No GitHub remote is configured; publication requires the owner's approval.
+Software: [MIT](LICENSE). Data: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The official record requests DOI attribution. Neither CERN nor ATLAS endorses this work. Source: [github.com/Dhara092005/ParticleAI](https://github.com/Dhara092005/ParticleAI).
 
 ## Validation threshold explorer
 
