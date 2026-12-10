@@ -1,5 +1,11 @@
 # Release notes
 
+## Unreleased
+
+- Organized verified local screenshots into a README gallery covering the dashboard, scientific analysis, model performance and single-event prediction, with historical-layout and score-interpretation captions.
+- Expanded scientific limitations, including simulation-only scope, absent independent validation, low original operating-point recall and uncertainty assumptions.
+- Added CONTRIBUTING.md with clean Python 3.12 setup, required checks, scientific safeguards, private-file rules and pull-request guidance.
+
 ## v1.0.0 — 2026-12-08
 
 First public source release of ParticleAI, an independent educational Higgs signal/background classification project using official ATLAS open data.

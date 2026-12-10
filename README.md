@@ -2,7 +2,7 @@
 
 **Machine Learning-Based Higgs Boson Classification Using CERN Open Data**
 
-[GitHub repository](https://github.com/Dhara092005/ParticleAI) · [CI checks](https://github.com/Dhara092005/ParticleAI/actions) · [Release notes](CHANGELOG.md)
+[GitHub repository](https://github.com/Dhara092005/ParticleAI) · [CI checks](https://github.com/Dhara092005/ParticleAI/actions) · [Release notes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 A scientific computing portfolio project that classifies simulated ATLAS particle collisions as Higgs signal or background. Explore official data, compare five models, inspect weighted scientific sensitivity, explain model decisions and classify new event tables in an eleven-view Streamlit application.
 
@@ -41,6 +41,26 @@ ParticleAI separates model development, prediction and independent evaluation. N
 The original setup evaluated its selected model on the initial held-out test split; that assessment is frozen. Later development runs follow the protected workflow above. Review and activation are explicit actions, and external assessment never activates a candidate automatically. Predictions use only the 30 physics features; metadata and physical weights are excluded from model inputs.
 
 **Recorded local verification:** the original model remains active, and four tuned candidates are registered without activation. Models, datasets and private state are excluded from this source release; a fresh installation starts without these artifacts and must download data and train a model. Independent assessment requires a genuinely new labelled dataset with compatible features, units and documented provenance; no such dataset has been supplied or scored.
+
+## Interface gallery
+
+These screenshots were captured during earlier local verification using official simulated ATLAS events and the original saved model. Navigation and styling may differ from the current eleven-view application. They show local functionality; a fresh checkout requires data download and initial training, and no public application is hosted.
+
+**Dashboard overview** — entry points for data exploration, training and prediction.
+
+![ParticleAI dashboard with dataset summary and research workspace navigation](assets/screenshots/home.jpg)
+
+**Scientific analysis** — signal/background distributions of reconstructed measurements, with missing measurements identified separately.
+
+![Scientific analysis comparing simulated signal and background Higgs candidate mass distributions](assets/screenshots/analysis.jpg)
+
+**Model performance** — the original frozen test results and separate validation model comparison. The displayed high precision accompanies low recall; see [Results](#results).
+
+![Original model performance showing test ROC-AUC 0.8946 and recall 0.0569](assets/screenshots/performance.jpg)
+
+**Single-event prediction** — an official example classified as background with raw signal score 0.0192 at the saved threshold. This older layout illustrates the input/result flow; the score is uncalibrated.
+
+![Earlier single-event prediction layout showing physics inputs, background classification and saved threshold](assets/screenshots/single-prediction.jpg)
 
 ## Architecture
 
@@ -129,11 +149,7 @@ The validation AMS-selected threshold was **0.950776**. Its very low recall show
 
 Full measured comparison and verification are recorded in [PROJECT_STATUS.md](PROJECT_STATUS.md) and [docs/RESULTS.md](docs/RESULTS.md). Runtime JSON reports contain full curves, class reports and split IDs and are intentionally excluded from Git. Classification metrics are unweighted; AMS uses separate physical weights extrapolated to full-release yields. Small-sample AMS is unstable and is not directly comparable to a challenge leaderboard.
 
-Screenshots from local verification are in `assets/screenshots/`. They are evidence of the tested interface, not evidence of production deployment.
-
-![ParticleAI home](assets/screenshots/home.jpg)
-
-![Measured model performance](assets/screenshots/performance.jpg)
+See the [interface gallery](#interface-gallery) for screenshots of local verification.
 
 ## Testing and quality
 
@@ -164,11 +180,22 @@ Publish source code, documentation and static presentation assets only. Git excl
 
 Keep raw/processed data under `data/`, trained artifacts under `models/`, runtime diagnostics under `reports/`, control/account state under `.state/` and external uploads under `.evaluation_data/`. Store local Streamlit secrets in `.streamlit/secrets.toml`; never put real credentials in examples or source files. Ignore rules do not remove files already tracked by Git: inspect `git ls-files` before publication and review the actual source archive. The reviewed source is published at [Dhara092005/ParticleAI](https://github.com/Dhara092005/ParticleAI).
 
-## Limitations and future work
+## Scientific limitations
 
-The release is simulation with a restricted set of backgrounds; scores are uncalibrated and not probabilities of a real Higgs discovery. The project does not reproduce a full detector analysis, uncertainty model, discovery test or leaderboard protocol. Approximate SHAP can be sensitive to reference selection and correlations; importance is not causation. The local synchronous dashboard is intended for student research rather than a multi-user public service.
+- **Simulation only:** the official ATLAS challenge release contains simulated events and a restricted set of backgrounds. Performance on these events does not establish performance on real detector observations or other experiments.
+- **No independent validation yet:** no genuinely independent labelled dataset has been supplied or scored. The original held-out test split comes from the same release; later development candidates have internal validation comparisons only. Overlap screening cannot prove scientific independence or compatible units and labels.
+- **Operating-point weakness:** the original 12,000-event run has test ROC-AUC 0.894644 but recall 0.056911 at its validation-selected threshold. It misses most signal events. A higher AUC alone does not establish a useful deployed operating point; the frozen test set must not guide further tuning.
+- **Limited uncertainty assessment:** small-sample weighted AMS can be unstable and is not directly comparable with the challenge leaderboard. Conditional bootstrap intervals hold the fitted model and threshold fixed; they omit selection optimism, training variation and detector/systematic uncertainty. Hypothetical stress scenarios are not measured detector uncertainties.
+- **Interpretation limits:** active-model scores are uncalibrated and are not probabilities of a real Higgs discovery. SHAP describes statistical associations, can depend on correlated features and reference selection, and does not establish physical causes. A diagnostic calibration candidate is not the deployed model.
+- **Research scope:** this project does not reproduce a complete detector analysis, discovery test or certification. Local accounts, background jobs and the prediction API support research workflows; public production hosting and security certification have not been established.
+
+## Future work
 
 Future improvements include selection-aware uncertainty assessment, weighted-learning comparisons, nested validation, physically justified systematic variations, independent evaluation data and authenticated queued training for a production service. Research tools now provide repeated-seed development runs and a training-only calibration candidate. See [methodology](docs/METHODOLOGY.md), [architecture](docs/ARCHITECTURE.md), [user guide](docs/USER_GUIDE.md) and [portfolio/CV material](docs/PORTFOLIO.md).
+
+## Contributing
+
+Bug reports, documentation improvements and focused code contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for a clean development setup, required checks, scientific safeguards and pull-request guidance. Routine tests use synthetic fixtures and require no CERN download or trained model.
 
 ## Attribution, references and licence
 
