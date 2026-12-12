@@ -75,11 +75,20 @@ def render_sidebar(pages: list[str]) -> str:
     st.sidebar.markdown(
         '<p class="nav-section status-label">LOCAL STATUS</p>', unsafe_allow_html=True
     )
+    from src.registry import active_run
+
+    try:
+        active = active_run()
+        model_present = (
+            ROOT / f"models/{active}.joblib" if active else ROOT / "models/best.joblib"
+        ).is_file()
+    except Exception:
+        model_present = False
     for label, present in [
         ("Official dataset", DATA_PATH.exists()),
-        ("Trained model", (ROOT / "models/best.joblib").exists()),
+        ("Selected model file", model_present),
     ]:
-        state = "Available" if present else "Not available"
+        state = "Found" if present else "Not available"
         color = "ready" if present else "pending"
         st.sidebar.markdown(
             f'<div class="status-row"><span><i class="status-dot {color}"></i>'

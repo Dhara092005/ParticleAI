@@ -14,6 +14,18 @@ Use the commands in README to install and launch. The app opens at http://localh
 10. **Research tools:** calculate training-only calibration candidates, compare saved experiments, run unpromoted development batches, screen data quality/drift, inspect validation robustness, export research reports and find local prediction API instructions.
 11. **Project control:** review/activate/roll back model versions, track/cancel background jobs, predeclare one-time evaluations, study selection variability, assess supplied variations and configure local accounts/tokens/audit history.
 
+## Guided setup
+
+The **Get started** panel on Overview shows three checks: Python/dependency versions, local dataset-file presence and selected-model readiness. Use **Refresh readiness** after completing a command or replacing a file. Readiness is an operational check, not a scientific performance assessment. The sidebar reports file presence only; the panel loads the selected trusted model, verifies registered digests when applicable, checks fitted feature order/classes and compares its identity/threshold with the saved report.
+
+- **Missing dependencies:** install requirements-lock.txt in a Python 3.12 environment and restart Streamlit. If the dashboard cannot launch, use `python -m scripts.check_setup --environment-only`; package-version metadata checks do not guarantee that platform-specific binary libraries can import.
+- **Dataset absent:** use **Open data setup → Download / verify official dataset**. The download checks its pinned archive size/checksum and validates schema before replacing the local CSV. Retry after fixing network access, disk space or permissions. **Validate local dataset** checks all existing rows and reports schema/label/weight/ID errors without changing the CSV; it does not certify provenance or external independence.
+- **First model absent:** from the project directory run `python -m scripts.setup` and `python -m src.train --sample 12000`, using your virtual environment's interpreter. Without activation on Windows, use `.\.venv\Scripts\python` instead of `python`. Follow terminal progress and refresh the panel when complete. The empty Model Training page also displays these instructions instead of offering a development job that needs a missing anchor report.
+- **Existing model fails verification:** restore its matching trusted model/report files and pinned environment. A registered artifact digest mismatch blocks readiness. Do not delete the frozen report, bypass registry checks or upload a replacement serialized model. Running the CLI with an existing report creates a protected development candidate and does not automatically repair or activate a different serving model.
+- **Prediction access:** batch preparation/template download is available before a model is ready; classification remains disabled. Single-event prediction needs a ready model plus a valid local dataset for official examples. A ready model is not independent validation or proof of a real Higgs discovery.
+
+The command `python -m scripts.check_setup` prints readiness diagnostics and exits 1 if action is needed, or 0 if its applicable checks pass. No readiness action runs training, prediction or external evaluation. Dataset validation is explicit and may take time/memory because it reads the full CSV. Installation and initial training remain terminal commands; the dashboard does not modify its own environment.
+
 ## Troubleshooting
 
 - Download fails: verify internet access to CERN and retry. Partial files are removed. A failed download never replaces a previously valid CSV.

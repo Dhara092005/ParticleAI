@@ -36,6 +36,8 @@ from src.security import login_gate, require
 from src.registry import report_path
 from src.control_ui import render_control
 from src.research_ui import render_research
+from src.setup_checks import model_check
+from src.setup_ui import render_setup
 from src.visualization import COLORS, curve_figure
 
 st.set_page_config(
@@ -74,24 +76,32 @@ def get_data(sample=20000):
     """Show an actionable empty state without substituting artificial events."""
     if not DATA_PATH.exists():
         st.info("Download the official CERN dataset from Dataset Explorer to begin.")
+        st.button("Open setup guidance", on_click=navigate, args=("Home",))
         st.stop()
     return dataset(sample, DATA_PATH.stat().st_mtime_ns)
 
 
 def get_bundle():
     """Use a trusted local model or guide users to training."""
-    try:
-        return load_model()
-    except FileNotFoundError as error:
-        st.info(str(error))
+    check, bundle = model_check()
+    if not check.ready:
+        st.info(
+            "Predictions are unavailable until the local model and report pass readiness checks."
+        )
+        st.text(check.detail)
+        st.button("Open setup guidance", on_click=navigate, args=("Home",))
         st.stop()
+    return bundle
 
 
 def get_report():
     """Return actual persisted metrics only."""
     path = report_path()
     if not path.exists():
-        st.info("No measured results yet. Run an experiment in Model Training.")
+        st.info(
+            "No measured results yet. Follow initial training instructions in Overview → Get started."
+        )
+        st.button("Open setup guidance", on_click=navigate, args=("Home",))
         st.stop()
     return json.loads(path.read_text())
 
@@ -144,6 +154,7 @@ def home():
         "<span>CERN Open Data · CC0</span></section></div></div>",
         unsafe_allow_html=True,
     )
+    render_setup(navigate)
     heading, hint = st.columns([1.3, 1])
     with heading:
         st.subheader("Where would you like to start?")
@@ -242,10 +253,20 @@ def explorer():
     st.write("Dataset status: " + ("available locally" if DATA_PATH.exists() else "not downloaded"))
     if st.button("Download / verify official dataset", type="primary"):
         bar = st.progress(0.0, text="Downloading 65.6 MB official archive…")
-        with st.spinner("Checking checksum, extracting and validating…"):
-            download_data(lambda fraction: bar.progress(fraction))
-        st.cache_data.clear()
-        st.success("Official archive verified, extracted and validated.")
+        try:
+            with st.spinner("Checking checksum, extracting and validating…"):
+                download_data(lambda fraction: bar.progress(fraction))
+            bar.progress(1.0, text="Download and verification complete")
+            st.cache_data.clear()
+            st.success(
+                "Official archive verified, extracted and validated. Return to Overview for the next step."
+            )
+        except Exception as error:
+            bar.empty()
+            st.error(f"Download could not complete: {error}")
+            st.info(
+                "Check CERN connectivity and available disk space, then retry. Existing valid data is preserved."
+            )
     count = st.select_slider("Explorer sample size", [1000, 5000, 20000, 100000], value=20000)
     frame, population = get_data(count)
     labels = st.multiselect("Classes", ["s", "b"], default=["s", "b"])
@@ -454,6 +475,12 @@ def analysis():
 
 def training():
     require(principal, "train")
+    if not report_path().exists():
+        st.info(
+            "This installation needs its first saved experiment before development jobs can be queued."
+        )
+        render_setup(navigate)
+        return
     st.write(
         "Fit transformations on training data only. Compare validation ROC-AUC; "
         "select a validation AMS threshold. New background runs are development candidates; "
@@ -706,6 +733,12 @@ def single():
 
 
 def batch():
+    readiness, bundle = model_check()
+    if not readiness.ready:
+        st.info(
+            "You can prepare a CSV now. Classification is enabled after model readiness checks pass."
+        )
+        st.button("Open setup guidance", on_click=navigate, args=("Home",))
     st.write(
         "Upload a CSV with all 30 physics features. Extra columns are retained in output "
         "but excluded from model inputs. Maximum upload: 25 MB / 100,000 rows."
@@ -720,8 +753,8 @@ def batch():
     if upload is not None:
         frame = read_uploaded_csv(upload.getvalue())
         st.dataframe(frame.head(20), use_container_width=True)
-        if st.button("Classify uploaded events", type="primary"):
-            result = predict_batch(frame, get_bundle())
+        if st.button("Classify uploaded events", type="primary", disabled=not readiness.ready):
+            result = predict_batch(frame, bundle)
             st.dataframe(result.head(100), use_container_width=True)
             st.plotly_chart(
                 px.histogram(result, x="prediction", color="prediction", color_discrete_map=COLORS),

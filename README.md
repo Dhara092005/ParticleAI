@@ -122,6 +122,17 @@ If installing direct dependencies for development, use `requirements.txt`; the l
 
 To use the environment already created for this delivery on this machine, run `.\.venv\Scripts\python -m streamlit run app.py` from this project directory. Its base Python is stored in this workspace's `work/python` directory; recreate the environment using the commands above when moving or publishing the project.
 
+## Guided first-run setup
+
+Open **Overview → Get started** to check Python 3.12 and applicable locked package versions, locate the dataset and verify the selected local model. The checklist updates on **Refresh readiness**. Package checks inspect installed version metadata; native-library import failures can still require the troubleshooting steps in the [user guide](docs/USER_GUIDE.md#troubleshooting).
+
+1. Install the pinned environment using the commands above. If Streamlit cannot start, run `python -m scripts.check_setup --environment-only` from the project directory; it reports missing dependencies without starting the dashboard.
+2. Choose **Open data setup**, then **Download / verify official dataset**. Download progress, checksum verification and schema validation appear in Data explorer. Existing valid data is preserved on a failed download. **Validate local dataset** checks all local rows without downloading; a file's presence or valid schema alone does not establish CERN provenance.
+3. For a fresh installation with no saved experiment, follow **Initial training instructions**: run `python -m scripts.setup`, then `python -m src.train --sample 12000` in the same pinned environment. Watch terminal progress; return to Overview and refresh after completion. Training is explicit and is never started by readiness checks. The first run assesses its selected model on the held-out test split once. Existing reports trigger protected development runs instead; do not delete results to repeat initial assessment.
+4. Open single-event or batch prediction once the matching trusted local model/report passes checks. Single-event examples also need local data. Batch CSV preparation remains available before training, but classification is disabled until the selected model is ready.
+
+`python -m scripts.check_setup` checks the same environment/file/model readiness outside Streamlit and exits with status 1 when action is needed. It never installs dependencies, downloads data, fits models, scores events, changes activation or consumes an evaluation protocol. No uploaded model files are accepted. See the [user guide](docs/USER_GUIDE.md#guided-setup) for recovery instructions.
+
 ## Experiments
 
 ```bash
