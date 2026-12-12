@@ -1,0 +1,36 @@
+{
+  "url": "https://github.com/Dhara092005/ParticleAI/releases/download/dashboard-runtime-v1/particleai-dashboard-runtime.zip",
+  "run_id": "20261205T143513998964Z",
+  "sha256": "bd4bc1b1e417e11470c28c97499fb95840f2f092882281afe88394ddb5d7e900",
+  "bytes": 66687236,
+  "files": {
+    "data/raw/atlas-higgs-challenge-2014-v2.csv": {
+      "sha256": "948bc6a393495d7f807627e6f2ddc358e325d2db8e03644d98011c7dc640d135",
+      "bytes": 195543089
+    },
+    "models/best.joblib": {
+      "sha256": "6059fe958140fa9c0eb76c823b48b9d8efcb322c0917eb4b9f56fa58282258a5",
+      "bytes": 297345
+    },
+    "models/20261205T143513998964Z.joblib": {
+      "sha256": "6059fe958140fa9c0eb76c823b48b9d8efcb322c0917eb4b9f56fa58282258a5",
+      "bytes": 297345
+    },
+    "reports/metrics/latest.json": {
+      "sha256": "e337a34c6b5686272629c27fb8fb0765da2819c625940509544541269ec40f92",
+      "bytes": 885835
+    },
+    "reports/metrics/20261205T143513998964Z.json": {
+      "sha256": "e337a34c6b5686272629c27fb8fb0765da2819c625940509544541269ec40f92",
+      "bytes": 885835
+    },
+    "reports/validation/20261205T143513998964Z.csv": {
+      "sha256": "1da26aca6af9f406408c834c7b13ed7c7143e6d5fc489135051917a2391cfd0c",
+      "bytes": 123827
+    },
+    "reports/validation/20261205T143513998964Z.json": {
+      "sha256": "b4af61b747b912dd003122d9442a219a93a32ba28cd82b2a0bd9c79aa9883701",
+      "bytes": 468
+    }
+  }
+}

@@ -1,10 +1,11 @@
-"""Streamlit Community Cloud entry point; the local research app remains separate."""
+"""Host the original app.py dashboard with explicit public viewer permissions."""
 
+import os
+import runpy
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from src.portfolio_ui import render  # noqa: E402
-
-render()
+os.environ["PARTICLEAI_PUBLIC_READONLY"] = "1"
+runpy.run_path(str(Path(__file__).resolve().parents[2] / "app.py"), run_name="__main__")

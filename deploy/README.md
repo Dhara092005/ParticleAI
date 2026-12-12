@@ -1,30 +1,30 @@
 # Deployment boundaries
 
-ParticleAI has separate local-research and public-portfolio entry points. Nothing in this directory is installed, enabled or published automatically.
+ParticleAI runs the same app.py dashboard locally and on the public host. The Community Cloud launcher restores scientific runtime files and applies public viewer permissions; it does not replace the interface.
 
 ## Free public portfolio hosting
 
-Live app: [particleai-dhara.streamlit.app](https://particleai-dhara.streamlit.app/). Deployed with Python 3.12; scientific analysis and single-event prediction were verified in the live browser.
+Live app: [particleai-dhara.streamlit.app](https://particleai-dhara.streamlit.app/). The original eleven-view dashboard is served through **deploy/community/streamlit_app.py**, which executes the repository's **app.py** with the same theme, navigation, hero, scientific charts and prediction forms.
 
-Use **deploy/community/streamlit_app.py** for Streamlit Community Cloud. Keep **app.py** for local/private research: it includes setup and administrative workflows that must not be exposed as an unauthenticated public service.
+The launcher sets PARTICLEAI_PUBLIC_READONLY=1. Public visitors always receive viewer permissions; they cannot acquire local-owner setup privileges even if no accounts exist. Training, background studies, model activation, evaluation consumption and account creation remain disabled. Local execution of app.py retains existing owner/account behavior. No credentials or private control database are copied to the host. A fresh serving registry adopts the existing saved model; it does not fit, evaluate or select a new one. Free ephemeral hosting is not intended for durable owner research jobs.
 
-The public entry point contains only overview, scientific analysis, frozen model results, single-event prediction, bounded CSV prediction and attribution. It does not import the local login/control UI, configure accounts, launch jobs, train models, activate candidates or consume evaluation protocols. It loads a fixed previously trained model and a genuine 8,400-row original training sample; held-out rows are excluded from the interactive analysis sample. The original held-out report is displayed without recalculating it. This is a public portfolio, not certified production research infrastructure.
+The original model, exact frozen report, saved validation snapshot and full official ATLAS CSV are published separately as **particleai-dashboard-runtime.zip** on **dashboard-runtime-v1**. The source manifest **assets/dashboard-runtime.json** pins archive and individual file sizes/hashes. Download is streamed; the whole archive and every allow-listed member are verified before files are restored. Path traversal, extra members, oversized files and mismatched digests fail closed. No arbitrary uploaded Joblib model is accepted. Dataset/model/report binaries remain outside Git source; the release intentionally contains only public scientific deployment inputs. Official data: CC0, DOI 10.7483/OPENDATA.ATLAS.ZBP2.M5T8.
 
-The model, sample and frozen metrics are distributed separately as **particleai-runtime.zip** on the **portfolio-runtime-v1** GitHub release. They are intentionally public deployment assets, not credentials or private runtime state. No model or dataset is committed to source Git. The source manifest assets/portfolio-runtime.json pins the complete ZIP SHA-256; a mismatched download fails before trusted Joblib deserialization. Runtime files are read in memory, without extracting paths from the ZIP. Never replace this source with uploaded serialized models or an untrusted release.
-
-Owner preparation: `python -m scripts.build_portfolio_runtime` exports the selected trusted model, original training IDs and frozen metrics without fitting or evaluation. Its output is under ignored reports/portfolio/. Publish that exact owner-reviewed ZIP as a release asset, then update the source manifest URL/digest if creating a new runtime version. Publishing a different model requires a new reviewed artifact/version; do not overwrite immutable scientific records.
+Owner preparation: `python -m scripts.build_dashboard_runtime` packages existing trusted inputs under ignored reports/portfolio/. Publish that exact owner-reviewed ZIP, then update the manifest URL/digest for a new immutable runtime version. No training, threshold search or new final-test prediction is performed by export or startup. The former six-view src/portfolio_ui.py and portfolio-runtime-v1 are retained for compatibility; they are no longer the deployed entry point.
 
 Deployment settings:
 
 - Repository: **Dhara092005/ParticleAI**; branch: **main**.
-- Main file: **deploy/community/streamlit_app.py**.
+- Main file: **deploy/community/streamlit_app.py**, executing the original **app.py**.
 - Python: **3.12** in Advanced settings.
 - Dependencies: the entry-point directory's requirements.txt includes the pinned root lock; packages.txt installs libgomp1.
-- No secrets, administrator password, API token, external database or paid disk is required for this public surface.
+- No secrets, administrator password, API token, external database or paid disk is required for public viewer access.
 
-Visitors may submit up to 5 MiB / 5,000 rows per CSV. Predictions use the saved pipeline/threshold and formula-neutralized CSV export. Uploaded content is processed in memory and is not intentionally persisted by the application; do not submit private or sensitive data. This limit is not a substitute for provider resource controls or abuse protection. Free hosting can sleep/restart and is subject to changing provider limits. Initial/wake-up loads download the small pinned release artifact; no live retraining or full CERN download is performed. GitHub/hosting outages show a safe load-error page instead of fabricated results.
+Hosted exploration selects the same stratified row positions as the local loader using the label vector first, then streams just those feature rows from the pinned full-release CSV. Population counts, seed, selected event IDs and order match the local preview. It bounds memory rather than loading all feature copies for each EDA sample; these display samples do not alter original experiment partitions or metrics. Exact training/validation context and SHAP still use the saved event identifiers. The initial local CSV is identical to the owner-published official file; public file-presence checks do not certify new data provenance or independent evaluation.
 
-Official hosting instructions: [Streamlit deploy guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy). Hosting account sign-in and GitHub authorization are owner steps when required. Verify the resulting public URL, analysis and a non-sensitive official-example prediction before sharing it.
+Public CSV predictions are capped at 5 MiB/5,000 rows; local limits remain 25 MB/100,000 rows. Uploads are processed in memory and are not intentionally saved by the app; do not upload private/sensitive data. Free hosting may sleep/restart and remains subject to resource limits. Startup downloads the pinned scientific runtime without live retraining. Existing frozen test results remain fixed; validation diagnostics are not new independent claims.
+
+Official instructions: [Streamlit deploy guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy). Hosting account sign-in and GitHub authorization are owner steps when required. Verify the resulting URL, original dashboard layout, scientific analysis and an official-example prediction before sharing it.
 
 ## Private full research deployment
 

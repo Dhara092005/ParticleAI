@@ -360,5 +360,5 @@ def render_control(report, principal):
         else:
             st.info("Account administration and audit exports require administrator access.")
         st.caption(
-            "Audit records are hash linked, not tamper-proof against filesystem administrators. Session sign-in expires after eight hours. API tokens expire/revoke and follow account roles. TLS/rate-limit reverse-proxy templates are in deploy/. No public hosting is enabled."
+            "Audit records are hash linked, not tamper-proof against filesystem administrators. Session sign-in expires after eight hours. API tokens expire/revoke and follow account roles. TLS/rate-limit reverse-proxy templates are in deploy/. Public hosting uses viewer access; owner-only changes remain local."
         )

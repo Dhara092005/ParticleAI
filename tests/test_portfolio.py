@@ -52,7 +52,7 @@ def test_runtime_rejects_unexpected_archive_content(public_runtime):
 def test_public_views_have_no_mutation_controls_and_predict(public_runtime, monkeypatch):
     _, _, loaded = public_runtime
     monkeypatch.setattr("src.portfolio_ui.runtime", lambda: loaded)
-    app = AppTest.from_file("deploy/community/streamlit_app.py").run(timeout=30)
+    app = AppTest.from_string("from src.portfolio_ui import render\nrender()").run(timeout=30)
     assert not app.exception and not app.error
     for page in [
         "Scientific analysis",
@@ -80,7 +80,7 @@ def test_public_missing_runtime_reports_actionable_error(monkeypatch):
         raise ValueError("Bad digest")
 
     monkeypatch.setattr("src.portfolio_ui.runtime", unavailable)
-    app = AppTest.from_file("deploy/community/streamlit_app.py").run(timeout=30)
+    app = AppTest.from_string("from src.portfolio_ui import render\nrender()").run(timeout=30)
     assert not app.exception
     assert "could not be loaded" in app.error[0].value
     assert not app.get("file_uploader")

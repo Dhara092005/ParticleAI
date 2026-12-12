@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Switched free hosting to the original eleven-view app.py dashboard through a viewer-only launcher, preserving the preview layout. Added digest-verified full scientific runtime restoration and bounded streaming EDA while keeping owner mutations local.
+
 - Added a separate public portfolio entry point for free Streamlit hosting, with six prediction/analysis views, an owner-exported digest-pinned runtime package, original-training-only analysis data and bounded public uploads. Local research/admin workflows remain separate.
 
 - Added guided first-run readiness checks, explicit initial-training instructions, local dataset validation and a pre-launch setup diagnostic command. Fresh Model Training installations now show setup guidance; batch classification is disabled until the selected model/report passes verification.

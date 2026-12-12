@@ -121,6 +121,12 @@ def load_data(
     """Load genuine data and optionally take a reproducible stratified random sample."""
     if not path.exists():
         raise FileNotFoundError("Official dataset absent. Download it in Dataset Explorer.")
+    from src.hosting import public_readonly
+
+    if public_readonly() and sample is not None:
+        from src.hosted_runtime import streaming_sample
+
+        return streaming_sample(path, sample, seed)
     frame = pd.read_csv(path)
     validate_dataset(frame)
     population = len(frame)

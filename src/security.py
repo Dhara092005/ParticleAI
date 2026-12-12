@@ -8,6 +8,7 @@ import time
 
 from src.control_store import audit, now, transaction
 from src.utils import ROOT
+from src.hosting import public_readonly
 
 PERMISSIONS = {
     "viewer": {"read", "predict"},
@@ -22,6 +23,8 @@ def configured(root=ROOT):
 
 
 def current_principal(name=None, root=ROOT):
+    if public_readonly():
+        return {"name": "public_visitor", "role": "viewer", "mode": "public_readonly"}
     with transaction(root) as connection:
         rows = connection.execute("SELECT name,role,enabled FROM users").fetchall()
     if not rows:
@@ -33,11 +36,15 @@ def current_principal(name=None, root=ROOT):
 
 
 def require(principal, permission):
+    if public_readonly() and permission not in {"read", "predict"}:
+        raise PermissionError("This action is owner-only and is disabled on the public host.")
     if principal is None or permission not in PERMISSIONS.get(principal.get("role"), set()):
         raise PermissionError(f"This action requires {permission} permission.")
 
 
 def create_user(name, password, role, principal=None, root=ROOT):
+    if public_readonly():
+        raise PermissionError("Account creation is disabled on the public host.")
     if (
         not re.fullmatch(r"[A-Za-z0-9_.-]{3,48}", name)
         or not 12 <= len(password) <= 128
@@ -178,6 +185,9 @@ def login_gate():
     ):
         st.session_state.clear()
     principal = current_principal(st.session_state.get("account_name"))
+    if principal and principal["mode"] == "public_readonly":
+        st.sidebar.caption("Public viewer access · original research dashboard")
+        return principal
     if principal and principal["mode"] == "local_owner_setup":
         st.sidebar.caption("Local owner mode · accounts not configured")
         return principal

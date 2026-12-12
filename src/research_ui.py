@@ -19,6 +19,7 @@ from src.scientific_charts import chart_layout
 from src.threshold_analysis import load_validation_snapshot
 from src.train import MODEL_NAMES
 from src.utils import ROOT
+from src.hosting import public_readonly
 
 
 @st.cache_data(show_spinner=False, max_entries=2)
@@ -176,7 +177,10 @@ def render_research(report):
             st.caption(
                 "Larger runs and tree ensembles can take substantial time and memory. Calibration is assessed separately."
             )
-            if st.button("Run development batch", disabled=not (sizes and seeds and names)):
+            if st.button(
+                "Run development batch",
+                disabled=public_readonly() or not (sizes and seeds and names),
+            ):
                 from src.jobs import submit
                 from src.security import current_principal
 

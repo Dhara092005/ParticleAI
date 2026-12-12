@@ -38,6 +38,7 @@ from src.control_ui import render_control
 from src.research_ui import render_research
 from src.setup_checks import model_check
 from src.setup_ui import render_setup
+from src.hosting import public_readonly
 from src.visualization import COLORS, curve_figure
 
 st.set_page_config(
@@ -46,6 +47,20 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
+
+if public_readonly():
+
+    @st.cache_resource(show_spinner="Preparing the verified dashboard data and saved model…")
+    def prepare_hosted_dashboard():
+        from src.hosted_runtime import ensure_hosted_runtime
+
+        ensure_hosted_runtime()
+
+    try:
+        prepare_hosted_dashboard()
+    except Exception:
+        st.error("The verified dashboard runtime is not ready. Please retry shortly.")
+        st.stop()
 
 apply_theme()
 principal = login_gate()
@@ -251,7 +266,7 @@ def navigate(target: str) -> None:
 def explorer():
     st.caption("Official ATLAS release · DOI 10.7483/OPENDATA.ATLAS.ZBP2.M5T8 · CC0")
     st.write("Dataset status: " + ("available locally" if DATA_PATH.exists() else "not downloaded"))
-    if st.button("Download / verify official dataset", type="primary"):
+    if st.button("Download / verify official dataset", type="primary", disabled=public_readonly()):
         bar = st.progress(0.0, text="Downloading 65.6 MB official archive…")
         try:
             with st.spinner("Checking checksum, extracting and validating…"):
@@ -474,7 +489,12 @@ def analysis():
 
 
 def training():
-    require(principal, "train")
+    if public_readonly():
+        st.info(
+            "Public viewer access: training runs are available in your local research installation."
+        )
+    else:
+        require(principal, "train")
     if not report_path().exists():
         st.info(
             "This installation needs its first saved experiment before development jobs can be queued."
@@ -503,7 +523,7 @@ def training():
             json.dumps(settings()["parameters"], indent=2),
             height=200,
         )
-    if st.button("Run experiment", type="primary", disabled=not names):
+    if st.button("Run experiment", type="primary", disabled=not names or public_readonly()):
         get_data(1000)
         parameters = json.loads(params)
         if not isinstance(parameters, dict):
@@ -739,9 +759,10 @@ def batch():
             "You can prepare a CSV now. Classification is enabled after model readiness checks pass."
         )
         st.button("Open setup guidance", on_click=navigate, args=("Home",))
+    limit = "5 MiB / 5,000 rows" if public_readonly() else "25 MB / 100,000 rows"
     st.write(
         "Upload a CSV with all 30 physics features. Extra columns are retained in output "
-        "but excluded from model inputs. Maximum upload: 25 MB / 100,000 rows."
+        f"but excluded from model inputs. Maximum upload: {limit}."
     )
     st.download_button(
         "Download empty input template",
@@ -751,7 +772,12 @@ def batch():
     )
     upload = st.file_uploader("Event CSV", type=["csv"])
     if upload is not None:
-        frame = read_uploaded_csv(upload.getvalue())
+        content = upload.getvalue()
+        if public_readonly() and len(content) > 5 * 1024 * 1024:
+            raise ValueError("Public upload exceeds 5 MiB.")
+        frame = read_uploaded_csv(content)
+        if public_readonly() and len(frame) > 5000:
+            raise ValueError("Public upload exceeds 5,000 rows.")
         st.dataframe(frame.head(20), use_container_width=True)
         if st.button("Classify uploaded events", type="primary", disabled=not readiness.ready):
             result = predict_batch(frame, bundle)
