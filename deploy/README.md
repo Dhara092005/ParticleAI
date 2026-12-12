@@ -4,6 +4,8 @@ ParticleAI has separate local-research and public-portfolio entry points. Nothin
 
 ## Free public portfolio hosting
 
+Live app: [particleai-dhara.streamlit.app](https://particleai-dhara.streamlit.app/). Deployed with Python 3.12; scientific analysis and single-event prediction were verified in the live browser.
+
 Use **deploy/community/streamlit_app.py** for Streamlit Community Cloud. Keep **app.py** for local/private research: it includes setup and administrative workflows that must not be exposed as an unauthenticated public service.
 
 The public entry point contains only overview, scientific analysis, frozen model results, single-event prediction, bounded CSV prediction and attribution. It does not import the local login/control UI, configure accounts, launch jobs, train models, activate candidates or consume evaluation protocols. It loads a fixed previously trained model and a genuine 8,400-row original training sample; held-out rows are excluded from the interactive analysis sample. The original held-out report is displayed without recalculating it. This is a public portfolio, not certified production research infrastructure.

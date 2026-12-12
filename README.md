@@ -2,7 +2,7 @@
 
 **Machine Learning-Based Higgs Boson Classification Using CERN Open Data**
 
-[GitHub repository](https://github.com/Dhara092005/ParticleAI) · [CI checks](https://github.com/Dhara092005/ParticleAI/actions) · [Release notes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+[Live app](https://particleai-dhara.streamlit.app/) · [GitHub repository](https://github.com/Dhara092005/ParticleAI) · [CI checks](https://github.com/Dhara092005/ParticleAI/actions) · [Release notes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 A scientific computing portfolio project that classifies simulated ATLAS particle collisions as Higgs signal or background. Explore official data, compare five models, inspect weighted scientific sensitivity, explain model decisions and classify new event tables in an eleven-view Streamlit application.
 
@@ -174,7 +174,7 @@ Tests cover data validation, missing values, labels, leakage prevention, reprodu
 
 ## Live portfolio deployment
 
-The public hosting entry point is **deploy/community/streamlit_app.py**, separate from the full local research dashboard. It provides prediction, scientific analysis of original training events and saved results, with no public training or administrative controls. Deploy it from main using Python 3.12 on Streamlit Community Cloud. The existing model and genuine training sample are fetched from an owner-published, digest-pinned GitHub release asset; no datasets, model binaries or private state enter source Git. See [deployment instructions and limits](deploy/README.md#free-public-portfolio-hosting). Hosting requires the owner's Streamlit/GitHub account authorization; source readiness alone does not mean an app is live.
+The public hosting entry point is **deploy/community/streamlit_app.py**, separate from the full local research dashboard. It provides prediction, scientific analysis of original training events and saved results, with no public training or administrative controls. Deploy it from main using Python 3.12 on Streamlit Community Cloud. The existing model and genuine training sample are fetched from an owner-published, digest-pinned GitHub release asset; no datasets, model binaries or private state enter source Git. See [deployment instructions and limits](deploy/README.md#free-public-portfolio-hosting). The public portfolio is live at [particleai-dhara.streamlit.app](https://particleai-dhara.streamlit.app/). It uses a simplified six-view interface; the local dashboard retains its eleven research views. Free hosting may sleep when idle.
 
 ## Docker
 
@@ -253,7 +253,7 @@ python -m src.api --port 8000
 
 GET `/health` is a liveness check; `/ready` returns 503 when no model is ready; `/schema` returns all 30 required features; `/model` identifies the loaded run and raw-score threshold. POST `/predict` accepts `{"events": [...]}` containing 1–1,000 objects, each with exactly those 30 numeric/null features. Use null or -999 for missing measurements. The JSON body limit is 1 MiB. Duplicate keys, nonfinite constants, booleans, unknown/missing fields and invalid jet counts are rejected. Only score, classification and threshold are returned for each event, alongside run/model identity.
 
-Set `PARTICLEAI_API_TOKEN` in the process environment to require `Authorization: Bearer <token>` on every route except `/health`. The CLI binds only to 127.0.0.1. It is a standard-library local research server, not a public production server: no model upload, remote training, CORS or public binding is provided. Production hosting requires a reviewed serving stack, authentication/TLS, isolation, request scheduling and explicit owner approval. No external deployment was performed. CI now runs the test suite inside the built Docker image as well as on the Python host.
+Set `PARTICLEAI_API_TOKEN` in the process environment to require `Authorization: Bearer <token>` on every route except `/health`. The CLI binds only to 127.0.0.1. It is a standard-library local research server, not a public production server: no model upload, remote training, CORS or public binding is provided. Production hosting requires a reviewed serving stack, authentication/TLS, isolation, request scheduling and explicit owner approval. The local prediction API is not publicly deployed; the separate public portfolio is hosted on Streamlit Community Cloud. CI now runs the test suite inside the built Docker image as well as on the Python host.
 
 ## Project control
 
@@ -267,7 +267,7 @@ Set `PARTICLEAI_API_TOKEN` in the process environment to require `Authorization:
 
 **Supplied variations:** assess a paired validation CSV with exact IDs, all 30 varied features and optional physical Weight, plus source/rationale/reviewer provenance. The software does not invent or certify detector uncertainties. No real detector variation was supplied or claimed.
 
-**Access & audit:** local viewer/scientist/admin accounts, salted password hashes, failed-login throttling, eight-hour sessions, expiring/revocable API tokens and hash-linked audit records. Create your first administrator here to enable sign-in; there is no default password and accounts are not automatically enabled. Once configured, account API tokens replace the legacy shared token. `.state/` is excluded from Git/Docker/source archives. See [deployment boundaries](deploy/README.md) for private-state handling and the unexecuted TLS/rate-limit template. Nothing is publicly hosted or security-certified.
+**Access & audit:** local viewer/scientist/admin accounts, salted password hashes, failed-login throttling, eight-hour sessions, expiring/revocable API tokens and hash-linked audit records. Create your first administrator here to enable sign-in; there is no default password and accounts are not automatically enabled. Once configured, account API tokens replace the legacy shared token. `.state/` is excluded from Git/Docker/source archives. See [deployment boundaries](deploy/README.md) for private-state handling and the unexecuted TLS/rate-limit template. These local administration workflows are not exposed by the public portfolio. No security certification is claimed.
 
 `python -m scripts.verify_control --submit` adopts the existing current model, registers saved candidates and queues actual development/stability checks. `python -m scripts.verify_control` verifies completion, audit integrity and unchanged original model/report/snapshot digests. This verification does not activate a different model, create user credentials or consume an evaluation protocol.
 
