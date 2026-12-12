@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a separate public portfolio entry point for free Streamlit hosting, with six prediction/analysis views, an owner-exported digest-pinned runtime package, original-training-only analysis data and bounded public uploads. Local research/admin workflows remain separate.
+
 - Added guided first-run readiness checks, explicit initial-training instructions, local dataset validation and a pre-launch setup diagnostic command. Fresh Model Training installations now show setup guidance; batch classification is disabled until the selected model/report passes verification.
 
 - Organized verified local screenshots into a README gallery covering the dashboard, scientific analysis, model performance and single-event prediction, with historical-layout and score-interpretation captions.

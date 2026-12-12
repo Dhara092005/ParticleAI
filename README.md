@@ -172,6 +172,10 @@ python -m ruff format --check .
 
 Tests cover data validation, missing values, labels, leakage prevention, reproducible disjoint splits, AMS and normalization, all five classifiers, persistence, invalid input, single/batch inference, training locks and Streamlit smoke behavior. No CERN download is needed for routine tests. GitHub Actions runs lint, formatting, tests and a Linux Docker build. See PROJECT_STATUS for checks actually run in this environment.
 
+## Live portfolio deployment
+
+The public hosting entry point is **deploy/community/streamlit_app.py**, separate from the full local research dashboard. It provides prediction, scientific analysis of original training events and saved results, with no public training or administrative controls. Deploy it from main using Python 3.12 on Streamlit Community Cloud. The existing model and genuine training sample are fetched from an owner-published, digest-pinned GitHub release asset; no datasets, model binaries or private state enter source Git. See [deployment instructions and limits](deploy/README.md#free-public-portfolio-hosting). Hosting requires the owner's Streamlit/GitHub account authorization; source readiness alone does not mean an app is live.
+
 ## Docker
 
 ```bash
