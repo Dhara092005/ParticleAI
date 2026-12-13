@@ -4,10 +4,12 @@ import csv
 import io
 
 import joblib
+import numpy as np
 import pandas as pd
 
 from src.data_loader import validate_features
 from src.utils import ROOT
+from src.telemetry import observe
 
 
 def load_model(path=None, root=ROOT) -> dict:
@@ -27,18 +29,35 @@ def load_model(path=None, root=ROOT) -> dict:
 
 def predict_batch(frame: pd.DataFrame, bundle: dict) -> pd.DataFrame:
     """Validate complete physics schema and return original rows with predictions."""
+    with observe("batch_prediction"):
+        return _predict(frame, bundle)
+
+
+def _predict(frame, bundle):
     values = validate_features(frame)
     scores = bundle["pipeline"].predict_proba(values)[:, 1]
+    if (
+        len(scores) != len(frame)
+        or not np.isfinite(scores).all()
+        or ((scores < 0) | (scores > 1)).any()
+    ):
+        raise ValueError("The saved model produced invalid classification scores.")
     result = frame.copy()
     result["signal_score"] = scores
     result["prediction"] = ["s" if x >= bundle["threshold"] else "b" for x in scores]
     result["threshold"] = bundle["threshold"]
+    result["model_run_id"] = bundle.get("run_id", "unknown")
+    result["model_name"] = bundle.get("model_name", "unknown")
+    result["score_interpretation"] = (
+        "Uncalibrated simulation classifier score; not a discovery probability."
+    )
     return result
 
 
 def predict_event(event: dict, bundle: dict) -> dict:
     """Apply exactly the same pipeline as batch inference."""
-    return predict_batch(pd.DataFrame([event]), bundle).iloc[0].to_dict()
+    with observe("single_prediction"):
+        return _predict(pd.DataFrame([event]), bundle).iloc[0].to_dict()
 
 
 def read_uploaded_csv(content: bytes) -> pd.DataFrame:

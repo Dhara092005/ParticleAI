@@ -16,7 +16,6 @@ from src.predict import (
     load_model,
     predict_batch,
     predict_event,
-    read_uploaded_csv,
 )
 from src.scientific_charts import (
     CLASS_NAMES,
@@ -39,6 +38,9 @@ from src.research_ui import render_research
 from src.setup_checks import model_check
 from src.setup_ui import render_setup
 from src.hosting import public_readonly
+from src.telemetry import observe, snapshot, record, build_revision
+from src.upload_validation import inspect_csv
+from src.upload_ui import render_upload_check
 from src.visualization import COLORS, curve_figure
 
 st.set_page_config(
@@ -54,7 +56,8 @@ if public_readonly():
     def prepare_hosted_dashboard():
         from src.hosted_runtime import ensure_hosted_runtime
 
-        ensure_hosted_runtime()
+        with observe("runtime_startup"):
+            ensure_hosted_runtime()
 
     try:
         prepare_hosted_dashboard()
@@ -78,6 +81,9 @@ PAGES = [
     "About",
 ]
 page = render_sidebar(PAGES)
+revision = build_revision(ROOT)
+st.sidebar.caption(f"Build {revision[:7]}")
+st.sidebar.markdown(f'<span data-particleai-build="{revision}"></span>', unsafe_allow_html=True)
 render_header(page)
 
 
@@ -719,6 +725,7 @@ def explain_ai():
 
 def single():
     bundle = get_bundle()
+    prediction_context(bundle)
     frame, _ = get_data(1000)
     index = st.number_input("Example event index (official data)", 0, len(frame) - 1, 0)
     key = f"event_editor_{index}_{st.session_state.get('reset_count', 0)}"
@@ -754,6 +761,8 @@ def single():
 
 def batch():
     readiness, bundle = model_check()
+    if readiness.ready:
+        prediction_context(bundle)
     if not readiness.ready:
         st.info(
             "You can prepare a CSV now. Classification is enabled after model readiness checks pass."
@@ -773,14 +782,18 @@ def batch():
     upload = st.file_uploader("Event CSV", type=["csv"])
     if upload is not None:
         content = upload.getvalue()
-        if public_readonly() and len(content) > 5 * 1024 * 1024:
-            raise ValueError("Public upload exceeds 5 MiB.")
-        frame = read_uploaded_csv(content)
-        if public_readonly() and len(frame) > 5000:
-            raise ValueError("Public upload exceeds 5,000 rows.")
-        st.dataframe(frame.head(20), use_container_width=True)
-        if st.button("Classify uploaded events", type="primary", disabled=not readiness.ready):
-            result = predict_batch(frame, bundle)
+        checked = inspect_csv(
+            content,
+            max_bytes=(5 if public_readonly() else 25) * 1024**2,
+            max_rows=5000 if public_readonly() else 100000,
+        )
+        render_upload_check(checked)
+        if st.button(
+            "Classify uploaded events",
+            type="primary",
+            disabled=not (readiness.ready and checked.valid),
+        ):
+            result = predict_batch(checked.frame, bundle)
             st.dataframe(result.head(100), use_container_width=True)
             st.plotly_chart(
                 px.histogram(result, x="prediction", color="prediction", color_discrete_map=COLORS),
@@ -796,7 +809,31 @@ def batch():
     st.caption("Files stay in memory and are never executed. Upload scientific CSV data only.")
 
 
+def prediction_context(bundle):
+    st.caption(
+        f"Model {bundle.get('model_name', 'unknown')} · Run {bundle.get('run_id', 'unknown')} · Saved threshold {bundle['threshold']:.6f}"
+    )
+    st.info(
+        "Scores are uncalibrated simulation classifier outputs. The saved threshold determines the label; neither the score nor label establishes a real Higgs discovery."
+    )
+
+
 def about():
+    with st.expander("Service status"):
+        metrics = snapshot()
+        st.caption(metrics["scope"])
+        st.metric("Server uptime (seconds)", metrics["uptime_seconds"])
+        st.metric(
+            "Current server RSS (MiB)",
+            metrics["rss_mb"] if metrics["rss_mb"] is not None else "Unavailable on this platform",
+        )
+        if metrics["operations"]:
+            st.dataframe(
+                pd.DataFrame(metrics["operations"]), hide_index=True, use_container_width=True
+            )
+        st.caption(
+            "Only aggregate operation counts/timings are collected. No uploaded values, filenames, account names, IP addresses or exception messages are retained in these metrics. This is process-local diagnostics, not a persistent alerting service."
+        )
     st.subheader("Particle physics, machine learning and reproducible research")
     st.write(
         "ParticleAI is an independent educational project that classifies simulated ATLAS "
@@ -902,10 +939,8 @@ try:
         "About": about,
     }[page]()
 except Exception as error:
-    import logging
-
-    logging.getLogger(__name__).exception("dashboard_operation_failed")
+    record("dashboard_error", False, 0)
     st.error(f"{type(error).__name__}: {error}")
     st.info(
-        "Check the input and local dataset/model files, then retry. Details are in the server log."
+        "Check the input and local dataset/model files, then retry. Service status shows aggregate operational failures."
     )

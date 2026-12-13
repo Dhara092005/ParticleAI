@@ -146,16 +146,37 @@ def render_research(report):
         for error in errors:
             st.warning(f"Skipped invalid report: {error}")
         if not table.empty:
+            groups = sorted(table.comparison_group.unique())
+            if len(groups) > 1 or not table.comparison_basis_recorded.all():
+                st.warning(
+                    "These runs have different or unverified validation rows/normalization. Metrics across comparison groups are descriptive and must not be presented as a head-to-head ranking."
+                )
+            group = st.selectbox(
+                "Validation comparison group",
+                groups + ["Show all groups (descriptive only)"],
+                format_func=lambda value: value
+                if value.startswith(("unverified:", "Show all"))
+                else "Recorded split " + value[:12],
+            )
+            st.caption(
+                "Groups use saved validation event IDs, population counts and weight convention. Matching groups do not prove source compatibility, independence or identical selection history."
+            )
             models = st.multiselect(
                 "Compare model families",
                 sorted(table.model.unique()),
                 default=sorted(table.model.unique()),
             )
             view = table[table.model.isin(models)]
+            if group != "Show all groups (descriptive only)":
+                view = view[view.comparison_group == group]
             st.dataframe(view, hide_index=True, use_container_width=True)
-            st.dataframe(stability_summary(view), hide_index=True, use_container_width=True)
+            st.dataframe(
+                stability_summary(table[table.model.isin(models)]),
+                hide_index=True,
+                use_container_width=True,
+            )
             st.caption(
-                "Validation metrics only. Standard deviations describe observed run variation, not confidence intervals. Runs may share events; sample sizes and weight normalization matter."
+                "Validation metrics only. The variation summary describes all selected model runs, including different splits; it is not a matched comparison or confidence interval. Runs may share events; sample sizes and weight normalization matter."
             )
             st.download_button(
                 "Download experiment comparison",

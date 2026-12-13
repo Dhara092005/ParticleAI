@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added CSV validation summaries, record/column corrections, highlighted invalid cells and issue export before scoring; missing measurements remain valid for the saved imputer.
+- Added prediction provenance/score interpretation, process-local operational metrics with content-free logs, recorded validation-comparison groups and a separate post-CI public deployment browser check.
+
 - Switched free hosting to the original eleven-view app.py dashboard through a viewer-only launcher, preserving the preview layout. Added digest-verified full scientific runtime restoration and bounded streaming EDA while keeping owner mutations local.
 
 - Added a separate public portfolio entry point for free Streamlit hosting, with six prediction/analysis views, an owner-exported digest-pinned runtime package, original-training-only analysis data and bounded public uploads. Local research/admin workflows remain separate.

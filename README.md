@@ -24,6 +24,8 @@ The official release contains 818,238 events and labels across the full dataset.
 - Accuracy, precision, recall, F1, specificity, ROC-AUC, PR-AUC, confusion matrices and weighted AMS.
 - Approximate permutation SHAP, individual contribution waterfalls and held-out permutation importance.
 - Interactive EDA, single-event editing and bounded/validated CSV batch prediction.
+- CSV record/column corrections, highlighted invalid cells, validation-issue export and explicit missing-value handling before scoring.
+- Model run/name/threshold context in predictions, recorded validation-split comparison groups and process-local operational diagnostics.
 - Pytest, Ruff, GitHub Actions, Docker and portable local operation.
 
 Python 3.12 · Pandas · NumPy · SciPy · scikit-learn · XGBoost · SHAP · Streamlit · Plotly · Matplotlib · Seaborn · Joblib. Direct dependencies are pinned; the tested transitive closure is captured in `requirements-lock.txt` after verification.
@@ -163,6 +165,8 @@ Full measured comparison and verification are recorded in [PROJECT_STATUS.md](PR
 See the [interface gallery](#interface-gallery) for screenshots of local verification.
 
 ## Testing and quality
+
+After successful main-branch CI, **ParticleAI live regression** checks the expected deployed Git revision, original eleven-view layout, scientific chart, official-example prediction/SHAP, invalid-upload feedback and public training boundary. Browser-test dependencies are isolated under deploy/checks/ and do not change app dependencies. Superseded commits are skipped without claiming live verification. See [deployment checks](deploy/README.md#automated-live-checks).
 
 ```bash
 python -m pytest -q

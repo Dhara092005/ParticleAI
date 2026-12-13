@@ -1,0 +1,38 @@
+name: ParticleAI live regression
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [ParticleAI CI]
+    types: [completed]
+permissions:
+  contents: read
+concurrency:
+  group: particleai-live-regression
+  cancel-in-progress: true
+jobs:
+  live:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: deploy/checks/requirements.txt
+      - run: python -m pip install -r deploy/checks/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Verify the deployed revision and public workflows
+        env:
+          EXPECTED_REVISION: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: python -m scripts.check_live_deployment --revision "$EXPECTED_REVISION"
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: live-regression-failure
+          path: reports/deployment/live-check-failure.png
+          if-no-files-found: ignore
+          retention-days: 7

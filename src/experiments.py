@@ -11,6 +11,36 @@ from src.threshold_analysis import _validation_ids
 from src.utils import ROOT, write_json
 
 
+def comparison_identity(report):
+    """Group recorded validation IDs/normalization, never assume equal seeds mean equal splits."""
+    identifiers = report.get("split_event_ids", {}).get("validation", [])
+    recorded = (
+        bool(identifiers)
+        and all(type(value) is int for value in identifiers)
+        and len(identifiers) == len(set(identifiers))
+        and bool(report.get("population"))
+        and bool(report.get("population_class_counts"))
+        and bool(report.get("weight_convention"))
+    )
+    if not recorded:
+        return {
+            "comparison_group": "unverified:" + str(report["run_id"]),
+            "comparison_basis_recorded": False,
+            "validation_rows": len(identifiers),
+        }
+    basis = {
+        "validation_ids": sorted(identifiers),
+        "population": report["population"],
+        "population_class_counts": report["population_class_counts"],
+        "weight_convention": report["weight_convention"],
+    }
+    return {
+        "comparison_group": hashlib.sha256(json.dumps(basis, sort_keys=True).encode()).hexdigest(),
+        "comparison_basis_recorded": True,
+        "validation_rows": len(identifiers),
+    }
+
+
 def compare_runs(root=ROOT):
     records, errors = [], []
     for path in sorted((root / "reports/metrics").glob("*.json")):
@@ -18,6 +48,7 @@ def compare_runs(root=ROOT):
             continue
         try:
             report = json.loads(path.read_text(encoding="utf-8"))
+            comparison = comparison_identity(report)
             for name, metrics in report["validation"].items():
                 parameters = report.get("effective_parameters", {}).get(name, {})
                 configuration = {
@@ -39,6 +70,7 @@ def compare_runs(root=ROOT):
                         "model": name,
                         "selected": name == report["selected_model"],
                         "configuration_id": configuration_id,
+                        **comparison,
                         **{
                             key: metrics[key]
                             for key in [

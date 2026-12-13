@@ -26,6 +26,14 @@ Public CSV predictions are capped at 5 MiB/5,000 rows; local limits remain 25 MB
 
 Official instructions: [Streamlit deploy guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy). Hosting account sign-in and GitHub authorization are owner steps when required. Verify the resulting URL, original dashboard layout, scientific analysis and an official-example prediction before sharing it.
 
+## Automated live checks
+
+The **ParticleAI live regression** workflow runs after successful ParticleAI CI on trusted main-branch pushes, or manually through Actions. It uses a fresh anonymous Chromium context, waits up to eight minutes for the exact expected build marker and verifies the original layout/eleven views, an analysis chart, prediction/SHAP for the official example, invalid CSV feedback/issue export, disabled public training and service diagnostics. The invalid CSV is an explicitly synthetic software test fixture and is never scored. No credentials, real user uploads or browser storage are used or archived.
+
+The check is scripts/check_live_deployment.py. Its separate environment installs pinned Playwright 1.66.0 and greenlet 3.5.6 from deploy/checks/requirements.txt; normal app requirements stay unchanged. Chromium and OS dependencies are installed only on the GitHub runner. See [Playwright CI instructions](https://playwright.dev/python/docs/ci). Failed runs retain one screenshot containing only public/test UI for seven days; they do not save browser traces, cookies or uploaded user data. The workflow token has contents-read permission only, and pull-request workflows cannot trigger this deployment check.
+
+The script skips an expected revision when a newer main commit supersedes it and makes no live-verification claim for that old revision. Free-host sleep, service/network outages and deploy delays can cause failures; inspect the job result before assuming a scientific-model problem. This workflow checks behavior after updates, not continuous uptime or guaranteed resource availability. Local visual checks use the supported browser tools; the CI browser script is not run against the user's desktop browser.
+
 ## Private full research deployment
 
 Before sharing access, create the first administrator in **Project control → Access & audit**, then use named viewer/scientist/admin accounts. There is no default password. Password hashes use PBKDF2-HMAC-SHA256 with a random salt and 600,000 iterations. Five failed attempts lock a known account for ten minutes. Sessions expire after eight hours. Administrators can issue/revoke expiring API tokens (1–90 days); only token digests are retained. Once accounts exist, the API requires these tokens and does not accept the legacy shared environment bearer token. Health remains public. Keep at least one enabled administrator.

@@ -109,7 +109,9 @@ def test_original_batch_form_enforces_hosted_resource_limits(
     monkeypatch.setenv("PARTICLEAI_PUBLIC_READONLY", "1")
     monkeypatch.setattr("src.hosted_runtime.ensure_hosted_runtime", lambda: None)
     monkeypatch.setattr("src.ui.render_sidebar", lambda pages: "Batch Prediction")
-    monkeypatch.setattr("src.setup_checks.model_check", lambda: (Check(True, "Model", "OK"), {}))
+    monkeypatch.setattr(
+        "src.setup_checks.model_check", lambda: (Check(True, "Model", "OK"), {"threshold": 0.5})
+    )
     content = (
         b"x" * (5 * 1024 * 1024 + 1)
         if problem == "bytes"
@@ -118,5 +120,7 @@ def test_original_batch_form_enforces_hosted_resource_limits(
     monkeypatch.setattr("streamlit.file_uploader", lambda *a, **k: BytesIO(content))
     app = AppTest.from_file("app.py").run(timeout=30)
     assert not app.exception
-    assert "Public upload exceeds" in app.error[0].value
-    assert not any(b.label == "Classify uploaded events" for b in app.button)
+    assert "Input checks failed" in app.error[0].value
+    issues = next(table.value for table in app.dataframe if "problem" in table.value.columns)
+    assert issues.problem.str.contains("Upload exceeds").any()
+    assert next(b for b in app.button if b.label == "Classify uploaded events").disabled
